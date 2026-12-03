@@ -27,7 +27,7 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 | 2 | 523 (2.0%) | Severe renal failure: CRRT, high creatinine and KDIGO stage | **46.3%** |
 | 3 | 11,664 (45.6%) | Respiratory: more mechanical ventilation, lower PaO2/FiO2 | 18.8% |
 
-- **Outcomes track the clusters.** The small renal cluster has by far the highest mortality and the longest ICU and hospital stays; the low-burden cluster has the lowest mortality.
+- **Outcomes track the clusters.** The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
 - **Cluster membership over time.** Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
 
 ### Figures
@@ -62,7 +62,7 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 **Preprocessing.**
 1. *Plausibility:* values outside clinically plausible limits are set to missing (for example 64 PaO2/FiO2 and 32 fibrinogen values removed).
 2. *GCS and sedation:* in windows where the patient is mechanically ventilated, GCS below 15 is set to 15 (9,965 windows, 9.7% of all rows), so sedation does not drive the clustering.
-3. *Missing data:* lab missingness is high before imputation (about 28% for platelets up to 93% for fibrinogen, 95% for vasopressor dose). Values are carried forward within a stay; anything still missing is filled with random values drawn from a normal reference range (flags default to 0, GCS to 15). The seed is fixed.
+3. *Missing data:* lab missingness is high before imputation (about 28% for platelets up to 93% for fibrinogen, 95% for vasopressor dose). Values are carried forward within a stay, anything still missing is filled with random values drawn from a normal reference range (flags default to 0, GCS to 15). The seed is fixed.
 4. *Consistency:* vasopressor dose is forced to 0 whenever the vasopressor flag is 0.
 
 **Clustering.** Features are standardised and clustered with k-means. The number of clusters is chosen with the elbow method over k = 1–10, run with both `k-means++` and `random` initialisation. The final model (k = 4, `k-means++`, fixed random state) is **fitted on window 0 only** and then used to assign windows 1–3.
@@ -86,13 +86,13 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
     └── 06_outcomes_and_trajectories/   # outcomes by cluster, Sankey, mortality by window
 ```
 
-The section notebooks share variables, so they are for reading. To run the analysis, use [`notebooks/full_pipeline.ipynb`](notebooks/full_pipeline.ipynb) in Google Colab. The code is unchanged from the original notebook; outputs were removed.
+The section notebooks share variables, so they are for reading. To run the analysis, use [`notebooks/full_pipeline.ipynb`](notebooks/full_pipeline.ipynb) in Google Colab. The code is unchanged from the original notebook.
 
 ## Data availability
 
 This project uses **MIMIC-IV v3.1** from PhysioNet: https://physionet.org/content/mimiciv/3.1/
 
-**The data is not included in this repository.** MIMIC-IV contains de-identified but sensitive patient records, and access is restricted under the PhysioNet Credentialed Health Data Use Agreement, which prohibits redistribution. No raw or patient-level data (patient or stay IDs, dates, output tables) is committed here.
+**The data is not included in this repository.** MIMIC-IV contains de-identified but sensitive patient records, and access is restricted under the PhysioNet Credentialed Health Data Use Agreement, which prohibits redistribution.
 
 To get access:
 1. Create a PhysioNet account and become a credentialed user.
@@ -109,24 +109,11 @@ The notebooks query BigQuery directly (`physionet-data.mimiciv_3_1_icu`, `..._ho
 3. Replace `PROJECT_ID` in the BigQuery cell with **your own** Google Cloud project ID.
 4. Run all cells from the top, in order. Seeds are fixed (imputation seed 98, k-means `random_state` 98).
 
-Package versions were not recorded in the notebook. It was run on Google Colab's default Python environment; `requirements.txt` lists the packages without pinned versions.
-
-> **Before committing any notebook you have run:** many cells print patient rows (IDs and timestamps). Clear all outputs first. The notebooks in this repo already have outputs removed.
-
-## Limitations
-
-- **The trajectory analysis keeps every patient in every window.** Each window has 25,570 rows, the Sankey diagram has no death or discharge nodes, and the cluster counts in each window add up to 25,570. For patients who have left the ICU or died, measurements are carried forward and then filled with random normal values, which probably moves them into the low-burden cluster. So the growth of Cluster 1 and the fall in the other clusters should not be read as clinical recovery. The mortality-by-window tables also use each patient's final hospital outcome, not death within the window. A cleaner analysis would drop patients once they leave the ICU and report how many remain and why others left.
-- **Heavy missingness and a strong imputation assumption.** Filling unmeasured values with normal values assumes "not measured" means "clinically stable", and the clusters are partly shaped by that choice.
-- **Cluster choice is a heuristic.** The elbow is judged by eye, and cluster stability (for example under resampling or different seeds) and alternative methods were not assessed.
-- **Imputation was done on the whole cohort before clustering**, and there is no held-out data.
-- **Single centre, first sepsis episode only,** and a Sepsis-3 definition taken from the MIMIC-IV derived table.
-- **Associations, not causes.** Cluster labels such as "cardiovascular" or "respiratory" describe the feature profiles; they are not diagnoses.
-
-**Possible next steps:** restrict later windows to patients still in the ICU; report death and discharge explicitly in the trajectory diagram; test cluster stability; compare other methods such as Gaussian mixtures or hierarchical clustering; add validation on another cohort.
+Package versions were not recorded in the notebook. It was run on Google Colab's default Python environment, `requirements.txt` lists the packages without pinned versions.
 
 ## Generative AI declaration
 
-Gemini (Google) was used to help debug SQL data-extraction scripts, optimise data-cleaning code and produce readable plots, and to check grammar in the written text. Suggested errors were corrected before the code was run on the full dataset. Reference limits and normal ranges used for plausibility checks and imputation were also suggested with the help of an AI assistant (Cogniti). A record of prompts and outputs is available on request.
+Gemini was used to help debug SQL data-extraction scripts, optimise data-cleaning code and produce readable plots. Cogniti, an LLM-based physician assistant, was consulted for the plausibility limits and normal reference ranges used in data cleaning and imputation.
 
 ## References
 
@@ -143,11 +130,3 @@ Gemini (Google) was used to help debug SQL data-extraction scripts, optimise dat
 11. Thorndike RL. Who belongs in the family? *Psychometrika*. 1953;18:267-276.
 12. Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: machine learning in Python. *J Mach Learn Res*. 2011;12:2825-2830.
 
-## Author
-
-**Citra Yasin Akbar Fadhlika (Afa)**
-
-## License
-
-<!-- Choose a license (for example MIT) and add a LICENSE file. -->
-To be added.
