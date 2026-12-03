@@ -1,0 +1,11 @@
+# Package versions were not recorded; the notebook was run on Google Colab's default environment.
+# google.colab (used for BigQuery login) is only available inside Colab.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+seaborn
+plotly
+google-cloud-bigquery
+db-dtypes
