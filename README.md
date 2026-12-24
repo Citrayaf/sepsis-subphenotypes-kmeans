@@ -4,7 +4,8 @@ Finding clinically meaningful patient subgroups among 25,570 adult ICU patients 
 
 ![Python](https://img.shields.io/badge/python-3-blue) ![Data](https://img.shields.io/badge/data-MIMIC--IV%20v3.1-lightgrey) ![Method](https://img.shields.io/badge/method-k--means%20clustering-green)
 
-> **Not a clinical tool.** This is an exploratory analysis on a public research database. Nothing here should be used for patient care.
+> **Not a clinical tool**
+> This is an exploratory analysis on a public research database. Nothing here should be used for patient care.
 
 ---
 
@@ -27,8 +28,10 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 | 2 | 523 (2.0%) | Severe renal failure: CRRT, high creatinine and KDIGO stage | **46.3%** |
 | 3 | 11,664 (45.6%) | Respiratory: more mechanical ventilation, lower PaO2/FiO2 | 18.8% |
 
-- **Outcomes track the clusters.** The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
-- **Cluster membership over time.** Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
+- **Outcomes track the clusters**
+The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
+- **Cluster membership over time**
+Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
 
 ### Figures
 
@@ -42,9 +45,11 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 
 ## Method
 
-**Cohort.** Adults (age ≥ 18) with sepsis according to the MIMIC-IV `sepsis3` derived table; first sepsis episode per patient. Time zero (T0) is the SOFA time of that episode.
+**Cohort** 
+Adults (age ≥ 18) with sepsis according to the MIMIC-IV `sepsis3` derived table; first sepsis episode per patient. Time zero (T0) is the SOFA time of that episode.
 
-**Windows.** Four consecutive, non-overlapping 24-hour windows from T0 (window 0 = first 24 hours, up to window 3), giving 102,280 patient-window rows.
+**Windows** 
+Four consecutive, non-overlapping 24-hour windows from T0 (window 0 = first 24 hours, up to window 3), giving 102,280 patient-window rows.
 
 **Features (12, across six organ systems).**
 
@@ -57,15 +62,17 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 | Cardiovascular | vasopressor flag, maximum norepinephrine-equivalent dose |
 | Neurological | minimum Glasgow Coma Scale |
 
-**Digital phenotyping.** A single function aggregates each measurement within each window (min, max or flag), handling both point-in-time measurements and drug or device intervals that overlap the window.
+**Digital phenotyping** 
+A single function aggregates each measurement within each window (min, max or flag), handling both point-in-time measurements and drug or device intervals that overlap the window.
 
-**Preprocessing.**
+**Preprocessing**
 1. *Plausibility:* values outside clinically plausible limits are set to missing (for example 64 PaO2/FiO2 and 32 fibrinogen values removed).
 2. *GCS and sedation:* in windows where the patient is mechanically ventilated, GCS below 15 is set to 15 (9,965 windows, 9.7% of all rows), so sedation does not drive the clustering.
 3. *Missing data:* lab missingness is high before imputation (about 28% for platelets up to 93% for fibrinogen, 95% for vasopressor dose). Values are carried forward within a stay, anything still missing is filled with random values drawn from a normal reference range (flags default to 0, GCS to 15). The seed is fixed.
 4. *Consistency:* vasopressor dose is forced to 0 whenever the vasopressor flag is 0.
 
-**Clustering.** Features are standardised and clustered with k-means. The number of clusters is chosen with the elbow method over k = 1–10, run with both `k-means++` and `random` initialisation. The final model (k = 4, `k-means++`, fixed random state) is **fitted on window 0 only** and then used to assign windows 1–3.
+**Clustering** 
+Features are standardised and clustered with k-means. The number of clusters is chosen with the elbow method over k = 1–10, run with both `k-means++` and `random` initialisation. The final model (k = 4, `k-means++`, fixed random state) is **fitted on window 0 only** and then used to assign windows 1–3.
 
 ## Repository structure
 
@@ -92,7 +99,8 @@ The section notebooks share variables, so they are for reading. To run the analy
 
 This project uses **MIMIC-IV v3.1** from PhysioNet: https://physionet.org/content/mimiciv/3.1/
 
-**The data is not included in this repository.** MIMIC-IV contains de-identified but sensitive patient records, and access is restricted under the PhysioNet Credentialed Health Data Use Agreement, which prohibits redistribution.
+**The data is not included in this repository** 
+MIMIC-IV contains de-identified but sensitive patient records, and access is restricted under the PhysioNet Credentialed Health Data Use Agreement, which prohibits redistribution.
 
 To get access:
 1. Create a PhysioNet account and become a credentialed user.
