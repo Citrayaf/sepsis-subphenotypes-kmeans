@@ -29,13 +29,9 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 | 2 | 523 (2.0%) | Severe renal failure: CRRT, high creatinine and KDIGO stage | **46.3%** |
 | 3 | 11,664 (45.6%) | Respiratory: more mechanical ventilation, lower PaO2/FiO2 | 18.8% |
 
-- **Outcomes track the clusters**
+- **Outcomes track the clusters:** The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
 
-- The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
-
-- **Cluster membership over time**
-
-- Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
+- **Cluster membership over time:** Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
 
 ### Figures
 
@@ -57,7 +53,7 @@ Adults (age ≥ 18) with sepsis according to the MIMIC-IV `sepsis3` derived tabl
 
 Four consecutive, non-overlapping 24-hour windows from T0 (window 0 = first 24 hours, up to window 3), giving 102,280 patient-window rows.
 
-**Features (12, across six organ systems).**
+**Features (12, across six organ systems)**
 
 | System | Features |
 |---|---|
