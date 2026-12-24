@@ -30,8 +30,11 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 | 3 | 11,664 (45.6%) | Respiratory: more mechanical ventilation, lower PaO2/FiO2 | 18.8% |
 
 - **Outcomes track the clusters**
+
 The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
+
 - **Cluster membership over time**
+
 Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
 
 ### Figures
@@ -47,9 +50,11 @@ Applying the window-0 model to windows 1–3 shows the low-burden cluster growin
 ## Method
 
 **Cohort** 
+
 Adults (age ≥ 18) with sepsis according to the MIMIC-IV `sepsis3` derived table; first sepsis episode per patient. Time zero (T0) is the SOFA time of that episode.
 
 **Windows** 
+
 Four consecutive, non-overlapping 24-hour windows from T0 (window 0 = first 24 hours, up to window 3), giving 102,280 patient-window rows.
 
 **Features (12, across six organ systems).**
@@ -64,6 +69,7 @@ Four consecutive, non-overlapping 24-hour windows from T0 (window 0 = first 24 h
 | Neurological | minimum Glasgow Coma Scale |
 
 **Digital phenotyping** 
+
 A single function aggregates each measurement within each window (min, max or flag), handling both point-in-time measurements and drug or device intervals that overlap the window.
 
 **Preprocessing**
@@ -73,6 +79,7 @@ A single function aggregates each measurement within each window (min, max or fl
 4. *Consistency:* vasopressor dose is forced to 0 whenever the vasopressor flag is 0.
 
 **Clustering** 
+
 Features are standardised and clustered with k-means. The number of clusters is chosen with the elbow method over k = 1–10, run with both `k-means++` and `random` initialisation. The final model (k = 4, `k-means++`, fixed random state) is **fitted on window 0 only** and then used to assign windows 1–3.
 
 ## Repository structure
@@ -101,6 +108,7 @@ The section notebooks share variables, so they are for reading. To run the analy
 This project uses **MIMIC-IV v3.1** from PhysioNet: https://physionet.org/content/mimiciv/3.1/
 
 **The data is not included in this repository** 
+
 MIMIC-IV contains de-identified but sensitive patient records, and access is restricted under the PhysioNet Credentialed Health Data Use Agreement, which prohibits redistribution.
 
 To get access:
