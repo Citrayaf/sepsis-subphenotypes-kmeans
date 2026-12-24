@@ -5,6 +5,7 @@ Finding clinically meaningful patient subgroups among 25,570 adult ICU patients 
 ![Python](https://img.shields.io/badge/python-3-blue) ![Data](https://img.shields.io/badge/data-MIMIC--IV%20v3.1-lightgrey) ![Method](https://img.shields.io/badge/method-k--means%20clustering-green)
 
 > **Not a clinical tool**
+> 
 > This is an exploratory analysis on a public research database. Nothing here should be used for patient care.
 
 ---
