@@ -31,7 +31,9 @@ Sepsis is not one disease: patients differ in which organs fail and how badly. T
 
 - **Outcomes track the clusters:** The small renal cluster has by far the highest mortality and the longest ICU and hospital stays, the low-burden cluster has the lowest mortality.
 
-- **Cluster membership over time:** Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032). **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
+- **Cluster membership over time:** Applying the window-0 model to windows 1–3 shows the low-burden cluster growing (11,003 → 17,433) and the cardiovascular cluster shrinking (2,380 → 1,032).
+
+- **Read this with the limitation below**: patients who have left the ICU or died are still counted in later windows.
 
 ### Figures
 
